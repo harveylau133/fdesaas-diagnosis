@@ -98,6 +98,10 @@ const stageCopy = {
   trial: "即将试营业"
 };
 
+function isStaticPreview() {
+  return window.location.hostname.endsWith("github.io");
+}
+
 function getDiagnosisMode() {
   return form.querySelector('input[name="diagnosisMode"]:checked').value;
 }
@@ -468,11 +472,18 @@ async function buildReport(event) {
   setStatus(useApiInput.checked ? "准备调用资料识别..." : "正在生成演示报告...");
 
   try {
-    const report = useApiInput.checked
+    const shouldUseApi = useApiInput.checked && !(isStaticPreview() && !apiKeyInput.value.trim());
+    const report = shouldUseApi
       ? await callVisionApi(context)
       : buildLocalReport(context);
     applyReport(report, context);
-    setStatus(useApiInput.checked ? "识别完成，已生成真实初诊报告。" : "已生成演示报告。");
+    if (shouldUseApi) {
+      setStatus("识别完成，已生成真实初诊报告。");
+    } else if (isStaticPreview()) {
+      setStatus("线上静态预览已生成演示报告；真实识别需要部署后端代理。");
+    } else {
+      setStatus("已生成演示报告。");
+    }
   } catch (error) {
     applyReport(buildLocalReport(context), context);
     setStatus(`${error.message}。已先回退生成演示报告。`, true);
