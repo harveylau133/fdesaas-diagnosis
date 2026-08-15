@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FDESaaS 商家短视频诊断入口</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="diagnosis-panel" aria-label="短视频诊断入口">
+        <div class="brand-row">
+          <div class="brand-mark">F</div>
+          <div>
+            <p class="brand-name">FDESaaS</p>
+            <p class="brand-subtitle">商家短视频获客系统</p>
+          </div>
+        </div>
+
+        <div class="headline-block">
+          <p class="eyebrow">商家初诊入口</p>
+          <h1>上传点评或地址截图，没照片也能做诊断</h1>
+          <p class="intro">
+            适合工厂老板、门店商家、本地服务团队。客户没有拍过短视频、你也没去过门店，只要有大众点评截图、地址截图或筹备信息，也能先生成老板 IP 起盘报告。
+          </p>
+        </div>
+
+        <form class="diagnosis-form" id="diagnosisForm">
+          <fieldset class="mode-selector">
+            <legend>你现在有什么资料？</legend>
+            <label>
+              <input type="radio" name="diagnosisMode" value="photos" checked />
+              <span>上传资料图片</span>
+            </label>
+            <label>
+              <input type="radio" name="diagnosisMode" value="preopen" />
+              <span>没图片/还在筹备</span>
+            </label>
+          </fieldset>
+
+          <div class="upload-block" id="photoBlock">
+            <div class="upload-zone" id="uploadZone">
+              <input id="photoInput" type="file" accept="image/*" multiple />
+              <div class="upload-icon" aria-hidden="true"></div>
+              <div>
+                <strong>上传大众点评、地址、地图或现场照片</strong>
+                <span>支持点评截图、地址截图、竞品截图、门店/产品照片</span>
+              </div>
+            </div>
+
+            <div class="preview-grid" id="previewGrid" aria-live="polite"></div>
+          </div>
+
+          <div class="listing-block" id="listingBlock">
+            <p class="assist-note">截图和现场图可以混着传，下面信息不确定也可以先空着。</p>
+            <label>
+              <span>店名或项目名（可选）</span>
+              <input id="shopName" type="text" placeholder="例如：某某牛肉火锅 / 某某美甲工作室" />
+            </label>
+            <label>
+              <span>地址 / 商圈 / 城市（可选）</span>
+              <input id="shopAddress" type="text" placeholder="例如：杭州滨江区 / 某某商场 3 楼 / 工业园附近" />
+            </label>
+            <label>
+              <span>大众点评 / 门店链接 / 竞品链接（可选）</span>
+              <input id="listingUrl" type="url" placeholder="可选，粘贴链接或写竞品名称" />
+            </label>
+          </div>
+
+          <div class="preopen-block" id="preopenBlock" hidden>
+            <label>
+              <span>预计开业阶段</span>
+              <select id="openStage">
+                <option value="idea">只有想法，还没选址</option>
+                <option value="location">已经选址，还没装修</option>
+                <option value="renovation">正在装修</option>
+                <option value="trial">即将试营业</option>
+              </select>
+            </label>
+            <label>
+              <span>你准备做成什么样</span>
+              <input id="planIdea" type="text" placeholder="例如：社区亲子餐厅 / 高端皮肤管理 / 源头工厂展厅" />
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span>行业类型</span>
+              <select id="industry">
+                <option value="source-factory">源头工厂</option>
+                <option value="local-store">本地门店</option>
+                <option value="service">服务行业</option>
+                <option value="equipment">设备建材</option>
+                <option value="beauty">美业健康</option>
+              </select>
+            </label>
+            <label>
+              <span>客单价</span>
+              <select id="price">
+                <option value="low">500 元以内</option>
+                <option value="mid">500-3000 元</option>
+                <option value="high">3000-20000 元</option>
+                <option value="enterprise">20000 元以上</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span>你主要卖什么</span>
+            <input id="product" type="text" placeholder="例如：不锈钢厨房设备 / 装修服务 / 服装源头工厂" />
+          </label>
+
+          <label>
+            <span>现在最卡的地方</span>
+            <select id="pain">
+              <option value="position">不知道账号怎么定位</option>
+              <option value="topics">每天不知道拍什么</option>
+              <option value="script">有选题但不会写脚本</option>
+              <option value="lead">有播放但没有客户咨询</option>
+            </select>
+          </label>
+
+          <details class="api-box">
+            <summary>
+              <span>
+                <small class="section-label">识别模式</small>
+                <strong>默认走服务端代理</strong>
+              </span>
+              <em>高级设置</em>
+            </summary>
+            <div class="api-settings">
+              <label class="toggle-row">
+                <input id="useApi" type="checkbox" checked />
+                <span>启用真实资料识别</span>
+              </label>
+              <label>
+                <span>浏览器直连 Key</span>
+                <input id="apiKey" type="password" placeholder="仅本地调试时填写" autocomplete="off" />
+              </label>
+              <div class="field-grid">
+                <label>
+                  <span>Base URL</span>
+                  <input id="baseUrl" type="text" value="https://xiaoji.baziapi.site/v1" />
+                </label>
+                <label>
+                  <span>识别模型</span>
+                  <input id="modelName" type="text" value="gpt-5.5" />
+                </label>
+              </div>
+              <p class="api-note">正式版本建议只使用服务端代理；浏览器直连仅用于本机临时排查。</p>
+            </div>
+          </details>
+
+          <button class="primary-action" type="submit">
+            生成免费初诊报告
+          </button>
+          <div class="trust-strip" aria-label="诊断价值提示">
+            <span>多资料初诊</span>
+            <span>账号初诊</span>
+            <span>FDESaaS 承接</span>
+          </div>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+      </section>
+
+      <section class="report-panel" aria-label="诊断报告预览">
+        <div class="visual-board">
+          <div class="phone-frame">
+            <div class="phone-camera"></div>
+            <div class="video-shot">
+              <div class="subject"></div>
+              <div class="product-box box-one"></div>
+              <div class="product-box box-two"></div>
+              <div class="record-dot"></div>
+            </div>
+            <div class="caption-lines">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+          <div class="dashboard-card">
+            <div class="chart-row">
+              <span style="--h: 68%"></span>
+              <span style="--h: 46%"></span>
+              <span style="--h: 82%"></span>
+              <span style="--h: 58%"></span>
+              <span style="--h: 74%"></span>
+            </div>
+            <div class="mini-lines">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+        </div>
+
+        <article class="report-card" id="reportCard">
+          <div class="report-header">
+            <div>
+              <p class="status-pill">免费初诊</p>
+              <h2>等待生成报告</h2>
+            </div>
+            <div class="score-ring" id="scoreRing">--</div>
+          </div>
+
+          <div class="report-section">
+            <p class="section-label">账号判断</p>
+            <p id="accountType">上传截图/照片或填写地址信息后，这里会显示适合你的账号打法。</p>
+          </div>
+
+          <div class="report-section">
+            <p class="section-label" id="insightLabel">资料识别结论</p>
+            <p id="visualInsight">上传点评截图、地址截图、现场照片，或输入筹备信息后，这里会生成适合当前阶段的短视频起盘判断。</p>
+          </div>
+
+          <div class="meter-list">
+            <div>
+              <span>场景可信度</span>
+              <strong id="sceneScore">--</strong>
+            </div>
+            <div>
+              <span>人设表达度</span>
+              <strong id="personaScore">--</strong>
+            </div>
+            <div>
+              <span>成交转化力</span>
+              <strong id="leadScore">--</strong>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <p class="section-label">免费给你的 3 个选题</p>
+            <ul class="topic-list" id="topicList">
+              <li>先生成报告，再查看你的专属选题。</li>
+            </ul>
+          </div>
+
+          <div class="report-section">
+            <p class="section-label">简版脚本钩子</p>
+            <p id="scriptHook">完整脚本、分镜和成交话术放到 FDESaaS 里解锁。</p>
+          </div>
+
+          <div class="locked-box">
+            <p class="section-label">FDESaaS 深度系统解锁</p>
+            <h3>完整定位、30 天选题、脚本分镜和获客 SOP</h3>
+            <p>免费报告只判断方向，系统内会继续生成内容日历、批量脚本、私信转化话术和团队协作流程。</p>
+            <div class="cta-row">
+              <a class="primary-link" href="#lead">预约系统演示</a>
+              <a class="secondary-link" href="#pricing">查看套餐</a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <section class="funnel-section" id="saas">
+      <div class="section-heading">
+        <p class="eyebrow">转化路径</p>
+        <h2>免费诊断负责筛选，FDESaaS 负责持续成交</h2>
+      </div>
+      <div class="funnel-grid">
+        <article>
+          <span>01</span>
+          <h3>免费初诊</h3>
+          <p>行业识别、账号评分、3 个问题、3 个选题，让客户意识到自己缺的不是一条脚本。</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>轻付费筛选</h3>
+          <p>解锁完整报告、10-30 条选题和 3 条脚本，用低门槛动作识别真实意向。</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>SaaS 演示</h3>
+          <p>把客户引到内容日历、脚本工作台、分镜 SOP、线索管理和数据复盘系统。</p>
+        </article>
+        <article>
+          <span>04</span>
+          <h3>深度成交</h3>
+          <p>承接月付、年付、企业版、代运营版和行业模板配置服务。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+      <div class="section-heading">
+        <p class="eyebrow">功能分层</p>
+        <h2>免费给诊断感，付费给执行力，SaaS 给系统化</h2>
+      </div>
+      <div class="pricing-grid">
+        <article>
+          <p class="plan-tag">免费钩子</p>
+          <h3>初诊报告</h3>
+          <ul>
+            <li>点评/地址/现场资料识别</li>
+            <li>地址/点评/筹备信息初诊</li>
+            <li>短视频潜力评分</li>
+            <li>当前 3 个核心问题</li>
+            <li>3 条方向型选题</li>
+            <li>1 条简版脚本</li>
+          </ul>
+        </article>
+        <article class="featured-plan">
+          <p class="plan-tag">轻付费</p>
+          <h3>完整诊断包</h3>
+          <ul>
+            <li>完整账号定位</li>
+            <li>人设与主页三件套</li>
+            <li>10-30 条选题</li>
+            <li>3-5 条完整脚本</li>
+            <li>封面标题建议</li>
+          </ul>
+        </article>
+        <article>
+          <p class="plan-tag">深度 SaaS</p>
+          <h3>FDESaaS 系统</h3>
+          <ul>
+            <li>内容日历与批量脚本</li>
+            <li>分镜拍摄 SOP</li>
+            <li>私信获客话术</li>
+            <li>客户线索管理</li>
+            <li>团队协作与数据复盘</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="lead-section" id="lead">
+      <div class="lead-panel">
+        <div>
+          <p class="eyebrow">下一步成交入口</p>
+          <h2>把初诊用户导入 FDESaaS 演示</h2>
+          <p>这里后续可以接你的主页、企微二维码、预约表单或 FDESaaS 注册页。当前按钮先作为前端转化位占位。</p>
+        </div>
+        <a class="primary-link" href="#saas">查看系统能力</a>
+      </div>
+    </section>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
